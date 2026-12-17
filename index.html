@@ -1140,8 +1140,6 @@ function showProject(cat,p){
     if(flow.length)proj.appendChild(visuals(flow,p.title));
     else proj.appendChild(heroCover(p));
   }
-  var ext=el("a","ext","Voir la page d’origine sur le portfolio Wix ↗");
-  ext.href="https://jamalbaadil.wixsite.com/book/"+p.wix;ext.target="_blank";ext.rel="noopener";proj.appendChild(ext);
   var cta=el("div","cta");
   var c1=el("a",null,"← "+backLabel);c1.href="#"+backView;c1.dataset.back="grid";cta.appendChild(c1);
   var c2=el("a",null,"Menu principal");c2.href="#art-direction";c2.dataset.back="top";cta.appendChild(c2);
