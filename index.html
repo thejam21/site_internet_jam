@@ -293,6 +293,10 @@ footer{max-width:1400px;margin:0 auto;text-align:left;color:#555;font-size:11px;
  .rvl{opacity:1;transform:none}
  html{scroll-behavior:auto}
 }
+/* Design d’espace : 2 vignettes par ligne, les 2 autres en dessous */
+#g-concept .tile{flex:1 1 calc(50% - 6px);max-width:calc(50% - 6px)}
+/* Direction artistique : la dernière vignette (DA digital), seule sur sa ligne, ne s’étire plus sur toute la largeur */
+#g-art .tile:last-child{max-width:min(680px,100%)}
 </style>
 </head>
 <body>
@@ -1217,20 +1221,8 @@ document.getElementById("cform").addEventListener("submit",function(e){
 if(!REDUCED){
   var SEL="nav a,.social a,.tile,.back,.cta a,.btn,.ext";
   var rnd=function(){return "hsl("+Math.floor(Math.random()*360)+",90%,64%)"};
-  if(matchMedia("(hover:hover)").matches){
-    var tm=new WeakMap();
-    document.addEventListener("mouseover",function(e){
-      var t=e.target.closest&&e.target.closest(SEL);if(!t||tm.has(t))return;
-      t.style.color=rnd();tm.set(t,setInterval(function(){t.style.color=rnd()},900));
-    });
-    document.addEventListener("mouseout",function(e){
-      var t=e.target.closest&&e.target.closest(SEL);if(!t||!tm.has(t)||t.contains(e.relatedTarget))return;
-      clearInterval(tm.get(t));tm.delete(t);t.style.color="";
-    });
-  }else{
-    var paint=function(){document.querySelectorAll(SEL).forEach(function(n){n.style.color=rnd()})};
-    paint();setInterval(paint,1600);
-  }
+  var paint=function(){document.querySelectorAll(SEL).forEach(function(n){n.style.color=rnd()})};
+  paint();setInterval(paint,1600);
 }
 </script>
 </body>
