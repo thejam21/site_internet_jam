@@ -309,16 +309,29 @@ footer{max-width:1400px;margin:0 auto;text-align:left;color:#555;font-size:11px;
 #gl-front{z-index:60;opacity:.5}
 header,main,footer{position:relative;z-index:1}
 .mosaic{gap:28px}
+/* En-tête : téléphone, pictos et ligne regroupés */
+.name .sub{display:flex;align-items:center;gap:8px 14px;flex:1 1 auto;min-width:0}
+/* Version mobile */
+@media(max-width:760px){
+  .name{flex-direction:column;align-items:stretch;gap:6px}
+  .name .sub{flex:none}
+  nav{flex-direction:column;align-items:flex-start;gap:2px}
+  .mosaic{flex-direction:column;flex-wrap:nowrap}
+  .mosaic .tile{width:100%;flex:none;max-width:none}
+  #g-art .tile,#g-art .tile:last-child{width:100%;max-width:none}
+  #g-concept{grid-template-columns:1fr}
+  .vstack,.vgrid,.vgrid.vgrid-2,.qk-pair,.qk-duo,.dst-grid,.trio3,.posters,.sam-trio,.rib-grid,.mvc-end,.fk-end{grid-template-columns:1fr!important}
+}
 </style>
 </head>
 <body>
 <header>
-  <p class="name"><span>Jamal Baadil / <a href="tel:+33672755957">06 72 75 59 57</a> /</span>
+  <p class="name"><span class="name-txt">Jamal Baadil</span><span class="sub"><span>/ <a href="tel:+33672755957">06 72 75 59 57</a> /</span>
     <span class="social">
       <a href="https://www.linkedin.com/in/jamal-baadil-547556aa" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4v11H3zM9.5 9.5h3.8v1.6h.1c.6-1 1.9-2 3.9-2 4.1 0 4.7 2.7 4.7 6.2v5.2h-4v-4.6c0-1.1 0-2.6-1.6-2.6s-1.9 1.2-1.9 2.5v4.7h-4z"/></svg></a>
       <a href="https://www.instagram.com/the_jam21/" target="_blank" rel="noopener" aria-label="Instagram @the_jam21"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
     </span>
-    <span class="name-line" aria-hidden="true"></span>
+    <span class="name-line" aria-hidden="true"></span></span>
   </p>
   <nav aria-label="Navigation principale">
     <a href="#art-direction" data-v="art-direction">ART DIRECTION</a>
@@ -1247,8 +1260,8 @@ if(!REDUCED){
   function edgesCube(){var v=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],e=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];return e.map(function(a){return[v[a[0]],v[a[1]]]})}
   function ring(n,fn){var out=[];for(var i=0;i<n;i++){var a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2;out.push([fn(a),fn(b)])}return out}
   function edgesSphere(){var out=[],i,j;
-    for(i=0;i<6;i++){var ph=i/6*Math.PI;out=out.concat(ring(36,function(t){return[Math.sin(ph)*Math.cos(t),Math.cos(ph),Math.sin(ph)*Math.sin(t)]}))}
-    for(j=0;j<6;j++){var th=j/6*Math.PI;out=out.concat(ring(36,function(t){return[Math.cos(th)*Math.sin(t),Math.cos(t),Math.sin(th)*Math.sin(t)]}))}
+    for(i=1;i<4;i++){var ph=i/4*Math.PI;out=out.concat(ring(28,function(t){return[Math.sin(ph)*Math.cos(t),Math.cos(ph),Math.sin(ph)*Math.sin(t)]}))}
+    for(j=0;j<3;j++){var th=j/3*Math.PI;out=out.concat(ring(28,function(t){return[Math.cos(th)*Math.sin(t),Math.cos(t),Math.sin(th)*Math.sin(t)]}))}
     return out}
   function edgesCircle(){return ring(48,function(t){return[Math.cos(t),Math.sin(t),0]})}
   function edgesPoly(n){var v=[];for(var i=0;i<n;i++){var a=i/n*Math.PI*2-Math.PI/2;v.push([Math.cos(a),Math.sin(a),0])}var out=[];for(var j=0;j<n;j++)out.push([v[j],v[(j+1)%n]]);return out}
@@ -1275,6 +1288,11 @@ if(!REDUCED){
     }
     return{cv:cv,gl:gl,buf:buf,lp:lp,lc:lc,shapes:shapes,front:front};
   }
+  var ptr={x:9,y:9};
+  function setPtr(e){var t=e.touches&&e.touches[0]?e.touches[0]:e;ptr.x=t.clientX/innerWidth*2-1;ptr.y=-(t.clientY/innerHeight*2-1)}
+  addEventListener("pointermove",setPtr,{passive:true});
+  addEventListener("touchmove",setPtr,{passive:true});
+  addEventListener("touchstart",setPtr,{passive:true});
   var small=innerWidth<760;
   var layers=[makeLayer("gl-back",small?7:11,false),makeLayer("gl-front",small?3:5,true)].filter(Boolean);
   function resize(){layers.forEach(function(L){var d=Math.min(devicePixelRatio||1,1.5);L.cv.width=innerWidth*d;L.cv.height=innerHeight*d;L.gl.viewport(0,0,L.cv.width,L.cv.height)})}
@@ -1285,6 +1303,9 @@ if(!REDUCED){
       sh.x+=sh.vx;sh.y+=sh.vy+Math.sin(t*.0004*sh.fl+sh.ph)*.00012;
       if(sh.x>1.25)sh.x=-1.25;if(sh.x<-1.25)sh.x=1.25;
       if(sh.y>1.25)sh.y=-1.25;if(sh.y<-1.25)sh.y=1.25;
+      var pdx=sh.x-ptr.x,pdy=sh.y-ptr.y,pd=Math.sqrt(pdx*pdx+pdy*pdy);
+      if(pd<.5&&pd>.001){var f=(.5-pd)*.0009;sh.vx+=pdx/pd*f;sh.vy+=pdy/pd*f;sh.rx+=sh.wx*4;sh.ry+=sh.wy*4}
+      sh.vx*=.995;sh.vy*=.995;
       sh.rx+=sh.wx;sh.ry+=sh.wy;
       var cx=Math.cos(sh.rx),sx=Math.sin(sh.rx),cy=Math.cos(sh.ry),sy=Math.sin(sh.ry);
       var col=PALETTE[si%3],pulse=.55+.45*Math.sin(t*.0007+sh.ph);
