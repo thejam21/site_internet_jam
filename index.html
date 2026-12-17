@@ -297,11 +297,9 @@ footer{max-width:1400px;margin:0 auto;text-align:left;color:#555;font-size:11px;
 #g-concept .tile{flex:1 1 calc(50% - 6px);max-width:calc(50% - 6px)}
 /* Direction artistique : la dernière vignette (DA digital), seule sur sa ligne, ne s’étire plus sur toute la largeur */
 #g-art .tile:last-child{max-width:min(680px,100%)}
-/* Direction artistique : 4 vignettes maximum par ligne, formats harmonisés */
-#g-art{display:grid;grid-template-columns:repeat(4,1fr)}
-#g-art .tile{aspect-ratio:4/3;max-width:none}
-#g-art .tile:last-child{grid-column:span 2;aspect-ratio:8/3;max-width:none}
-@media(max-width:760px){#g-art{grid-template-columns:repeat(2,1fr)}}
+/* Direction artistique : cadrages d’origine conservés, vignettes agrandies, 4 maximum par ligne */
+#g-art .tile{flex-basis:calc(var(--r)*300px)}
+@media(max-width:760px){#g-art .tile{flex-basis:calc(var(--r)*148px)}}
 /* Design d’espace : vignettes calées, même format 16/10, bas alignés */
 #g-concept{display:grid;grid-template-columns:1fr 1fr}
 #g-concept .tile{aspect-ratio:16/10;max-width:none}
