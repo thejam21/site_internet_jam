@@ -1,0 +1,22 @@
+Portfolio Jamal Baadil — version du 16 décembre 2026 au soir
+============================================================
+
+Contenu : index.html + dossier assets/ (images et vidéos optimisées).
+Cette version inclut les dernières corrections du 16 décembre au soir
+(Design d'espace, 3D & CGI, textes d'introduction, contour vert/cyan/bleu du menu).
+
+Pour l'enregistrer dans GitHub depuis un ordinateur (gratuit, Mac ou Windows) :
+1. Décompresser ce zip sur l'ordinateur.
+2. Installer GitHub Desktop (desktop.github.com), se connecter au compte thejam21.
+3. Cloner le dépôt site_internet_jam sur l'ordinateur.
+4. Copier index.html et le dossier assets/ décompressés dans le dossier du dépôt
+   cloné, en remplaçant l'ancien index.html. Garder les autres fichiers du dépôt
+   (.gitignore, .clinerules, .clineignore) s'ils existent.
+5. Dans GitHub Desktop : vérifier la liste des changements, écrire un message
+   du type « Portfolio 16 décembre », cliquer Commit to main, puis Push origin.
+   L'envoi fait environ 76 Mo : quelques minutes en Wi-Fi, c'est normal.
+
+Pour le mettre en ligne plus tard :
+- Netlify / Vercel / GitHub Pages / hébergeur classique : déposer
+  index.html et le dossier assets/ à la racine du site, côte à côte,
+  sans renommer ni déplacer les fichiers.
