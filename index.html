@@ -334,6 +334,18 @@ header::after{content:"";position:absolute;left:calc(50% - 50vw);right:calc(50% 
   .name .sub{flex:1 1 auto}
   nav{display:grid;grid-template-columns:1fr 1fr;align-items:start}
 }
+/* Mobile : nom et pictos centrés, CONTACT sous le nom, menus centrés sans CONTACT */
+.mobile-contact{display:none}
+@media(max-width:760px){
+  .name{justify-content:center}
+  .name .sub{flex:none}
+  .name-line{display:none}
+  .mobile-contact{display:block;text-align:center;margin:0 0 14px;font-size:13px;letter-spacing:.14em}
+  .mobile-contact a{text-decoration:none}
+  nav{justify-items:center}
+  nav a{text-align:center}
+  nav a[data-v="contact"]{display:none}
+}
 </style>
 </head>
 <body>
@@ -345,6 +357,7 @@ header::after{content:"";position:absolute;left:calc(50% - 50vw);right:calc(50% 
     </span>
     <span class="name-line" aria-hidden="true"></span></span>
   </p>
+  <p class="mobile-contact"><a href="#contact">CONTACT</a></p>
   <nav aria-label="Navigation principale">
     <a href="#art-direction" data-v="art-direction">ART DIRECTION</a>
     <a href="#3d" data-v="3d">3D &amp; CGI</a>
