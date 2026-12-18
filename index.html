@@ -346,6 +346,17 @@ header::after{content:"";position:absolute;left:calc(50% - 50vw);right:calc(50% 
   nav a{text-align:center}
   nav a[data-v="contact"]{display:none}
 }
+/* Mobile : nom centré seul, CONTACT / LINKEDIN centrés avec un trait de chaque côté */
+.contact-social .social svg{width:30px;height:30px}
+@media(max-width:760px){
+  .name .sub{display:none}
+  .name{justify-content:center}
+  .mobile-contact{display:flex;align-items:center;justify-content:center;gap:12px}
+  .mobile-contact::before,.mobile-contact::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#7dff5a,#5afff0,#5a7dff)}
+  .mobile-contact a{position:relative;padding:8px 14px 8px calc(14px + .14em);border-radius:999px}
+  .mobile-contact a.on::before{content:"";position:absolute;inset:0;border:1px solid transparent;border-radius:inherit;background:conic-gradient(from var(--nav-angle),transparent 0deg,#7dff5a 36deg,#5afff0 150deg,#5a7dff 258deg,transparent 330deg,transparent 360deg) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);mask-composite:exclude;animation:nav-turn 6s linear infinite;pointer-events:none}
+  nav a[data-v="design-espace"]{white-space:nowrap;font-size:11.5px;padding-left:8px;padding-right:8px}
+}
 </style>
 </head>
 <body>
@@ -357,7 +368,7 @@ header::after{content:"";position:absolute;left:calc(50% - 50vw);right:calc(50% 
     </span>
     <span class="name-line" aria-hidden="true"></span></span>
   </p>
-  <p class="mobile-contact"><a href="#contact">CONTACT</a></p>
+  <p class="mobile-contact"><a href="#contact" data-v="contact">CONTACT</a><span>/</span><a href="https://www.linkedin.com/in/jamal-baadil-547556aa" target="_blank" rel="noopener">LINKEDIN</a></p>
   <nav aria-label="Navigation principale">
     <a href="#art-direction" data-v="art-direction">ART DIRECTION</a>
     <a href="#3d" data-v="3d">3D &amp; CGI</a>
@@ -388,6 +399,10 @@ header::after{content:"";position:absolute;left:calc(50% - 50vw);right:calc(50% 
       <p class="role">Directeur artistique · Concepteur · 3D &amp; CGI · Motion</p>
       <p class="big"><a href="mailto:jamalbaadil@hotmail.com">jamalbaadil@hotmail.com</a></p>
       <p class="big"><a href="tel:+33672755957">06 72 75 59 57</a></p>
+      <p class="contact-social"><span class="social">
+      <a href="https://www.linkedin.com/in/jamal-baadil-547556aa" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4v11H3zM9.5 9.5h3.8v1.6h.1c.6-1 1.9-2 3.9-2 4.1 0 4.7 2.7 4.7 6.2v5.2h-4v-4.6c0-1.1 0-2.6-1.6-2.6s-1.9 1.2-1.9 2.5v4.7h-4z"/></svg></a>
+      <a href="https://www.instagram.com/the_jam21/" target="_blank" rel="noopener" aria-label="Instagram @the_jam21"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+    </span></p>
       <p><a class="ext" href="https://www.instagram.com/the_jam21/" target="_blank" rel="noopener">Instagram @the_jam21 ↗</a>
       &nbsp;&nbsp;<a class="ext" href="https://www.linkedin.com/in/jamal-baadil-547556aa" target="_blank" rel="noopener">LinkedIn ↗</a></p>
       <form id="cform">
@@ -1250,7 +1265,7 @@ function applyRoute(v){
   if(!proj&&!TITLES[v])v="art-direction";
   if(proj===null&&TITLES[v])document.title=TITLES[v];
   document.querySelectorAll(".view").forEach(function(s){s.classList.toggle("on",s.id==="v-"+v)});
-  document.querySelectorAll("nav a").forEach(function(a){
+  document.querySelectorAll("nav a,.mobile-contact a[data-v]").forEach(function(a){
     a.classList.toggle("on",a.dataset.v===(v==="projet"?(pm&&pm[1]==="3d"?"3d":pm&&pm[1]==="concept"?"design-espace":"art-direction"):v))});
   currentView=v;
   buildGrid(v);
@@ -1269,7 +1284,7 @@ document.getElementById("cform").addEventListener("submit",function(e){
 });
 /* couleurs arc-en-ciel au survol / tactile, comme sa version */
 if(!REDUCED){
-  var SEL="nav a,.social a,.tile,.back,.cta a,.btn,.ext";
+  var SEL="nav a,.social a,.tile,.back,.cta a,.btn,.ext,.mobile-contact a";
   var rnd=function(){return "hsl("+Math.floor(Math.random()*360)+",90%,64%)"};
   var paint=function(){document.querySelectorAll(SEL).forEach(function(n){n.style.color=rnd()})};
   paint();setInterval(paint,1600);
