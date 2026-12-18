@@ -320,13 +320,25 @@ header,main,footer{position:relative;z-index:1}
   .mosaic .tile{width:100%;flex:none;max-width:none}
   #g-art .tile,#g-art .tile:last-child{width:100%;max-width:none}
   #g-concept{grid-template-columns:1fr}
-  .vstack,.vgrid,.vgrid.vgrid-2,.qk-pair,.qk-duo,.dst-grid,.trio3,.posters,.sam-trio,.rib-grid,.mvc-end,.fk-end{grid-template-columns:1fr!important}
+  .vstack,.vgrid,.vgrid.vgrid-2,.qk-pair,.qk-duo,.dst-grid,.trio3,.posters,.sam-trio,.rib-grid,.rib-tall,.mvc-end,.fk-end{grid-template-columns:1fr!important}
+}
+/* En-tête toujours présent, délimité par un filet coloré sur toute la largeur */
+header{position:sticky;top:0;z-index:80;background:#000;padding-top:18px}
+header::after{content:"";position:absolute;left:calc(50% - 50vw);right:calc(50% - 50vw);bottom:0;height:1px;background:linear-gradient(90deg,#7dff5a,#5afff0,#5a7dff,#7dff5a);background-size:200% 100%;animation:filet 8s linear infinite}
+@keyframes filet{to{background-position:200% 0}}
+.name-txt{font-size:27.3px;letter-spacing:.14em}
+#trait{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+@media(max-width:760px){
+  .name{flex-direction:row;align-items:center;flex-wrap:nowrap}
+  .name-txt{font-size:21px;white-space:nowrap}
+  .name .sub{flex:1 1 auto}
+  nav{display:grid;grid-template-columns:1fr 1fr;align-items:start}
 }
 </style>
 </head>
 <body>
 <header>
-  <p class="name"><span class="name-txt">Jamal Baadil</span><span class="sub"><span>/ <a href="tel:+33672755957">06 72 75 59 57</a> /</span>
+  <p class="name"><span class="name-txt">JAMAL BAADIL</span><span class="sub">
     <span class="social">
       <a href="https://www.linkedin.com/in/jamal-baadil-547556aa" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4v11H3zM9.5 9.5h3.8v1.6h.1c.6-1 1.9-2 3.9-2 4.1 0 4.7 2.7 4.7 6.2v5.2h-4v-4.6c0-1.1 0-2.6-1.6-2.6s-1.9 1.2-1.9 2.5v4.7h-4z"/></svg></a>
       <a href="https://www.instagram.com/the_jam21/" target="_blank" rel="noopener" aria-label="Instagram @the_jam21"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
@@ -1251,81 +1263,40 @@ if(!REDUCED){
 }
 </script>
 
+
+
 <script>
-/* Formes géométriques 3D en filaire (WebGL) : cercle, triangle, carré, cube, sphère.
-   Traits fins colorés vert/cyan/bleu, grandes et petites formes qui se baladent
-   et flottent dans les zones noires, tantôt derrière, tantôt devant les vignettes. */
+/* Trait coloré (vert/cyan/bleu, comme l’arc du menu) qui se balade
+   aléatoirement entre les vignettes, sur le fond noir. */
 (function(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  function edgesCube(){var v=[[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],e=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];return e.map(function(a){return[v[a[0]],v[a[1]]]})}
-  function ring(n,fn){var out=[];for(var i=0;i<n;i++){var a=i/n*Math.PI*2,b=(i+1)/n*Math.PI*2;out.push([fn(a),fn(b)])}return out}
-  function edgesSphere(){var out=[],i,j;
-    for(i=1;i<4;i++){var ph=i/4*Math.PI;out=out.concat(ring(28,function(t){return[Math.sin(ph)*Math.cos(t),Math.cos(ph),Math.sin(ph)*Math.sin(t)]}))}
-    for(j=0;j<3;j++){var th=j/3*Math.PI;out=out.concat(ring(28,function(t){return[Math.cos(th)*Math.sin(t),Math.cos(t),Math.sin(th)*Math.sin(t)]}))}
-    return out}
-  function edgesCircle(){return ring(48,function(t){return[Math.cos(t),Math.sin(t),0]})}
-  function edgesPoly(n){var v=[];for(var i=0;i<n;i++){var a=i/n*Math.PI*2-Math.PI/2;v.push([Math.cos(a),Math.sin(a),0])}var out=[];for(var j=0;j<n;j++)out.push([v[j],v[(j+1)%n]]);return out}
-  var SHAPES=[edgesCube(),edgesSphere(),edgesCircle(),edgesPoly(3),edgesPoly(4)];
-  var PALETTE=[[0.49,1,0.35],[0.35,1,0.94],[0.35,0.49,1]];
-  function makeLayer(id,count,front){
-    var cv=document.createElement("canvas");cv.id=id;document.body.appendChild(cv);
-    var gl=cv.getContext("webgl",{alpha:true,antialias:true});if(!gl)return null;
-    var vs="attribute vec3 p;attribute vec3 c;varying vec3 vc;void main(){vc=c;gl_Position=vec4(p,1.0);}";
-    var fs="precision mediump float;varying vec3 vc;void main(){gl_FragColor=vec4(vc,1.0);}";
-    function sh(t,src){var o=gl.createShader(t);gl.shaderSource(o,src);gl.compileShader(o);return o}
-    var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
-    var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
-    var lp=gl.getAttribLocation(pr,"p"),lc=gl.getAttribLocation(pr,"c");
-    gl.enableVertexAttribArray(lp);gl.enableVertexAttribArray(lc);
-    var shapes=[];
-    for(var i=0;i<count;i++){
-      shapes.push({e:SHAPES[i%SHAPES.length],x:Math.random()*2-1,y:Math.random()*2-1,
-        vx:(Math.random()-.5)*.00045,vy:(Math.random()-.5)*.00035,
-        s:(front?.05:.07)+Math.random()*(front?.13:.24),
-        rx:Math.random()*6.28,ry:Math.random()*6.28,
-        wx:(Math.random()-.5)*.006,wy:(Math.random()-.5)*.008,
-        ph:Math.random()*6.28,fl:.4+Math.random()*.8});
-    }
-    return{cv:cv,gl:gl,buf:buf,lp:lp,lc:lc,shapes:shapes,front:front};
-  }
-  var ptr={x:9,y:9};
-  function setPtr(e){var t=e.touches&&e.touches[0]?e.touches[0]:e;ptr.x=t.clientX/innerWidth*2-1;ptr.y=-(t.clientY/innerHeight*2-1)}
+  var cv=document.createElement("canvas");cv.id="trait";document.body.appendChild(cv);
+  var ctx=cv.getContext("2d"),W,H,dpr;
+  function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  addEventListener("resize",resize);resize();
+  var x=W*Math.random(),y=H*Math.random(),ang=Math.random()*6.28,pts=[],hue=120;
+  var ptr={x:-9999,y:-9999};
+  function setPtr(e){var t=e.touches&&e.touches[0]?e.touches[0]:e;ptr.x=t.clientX;ptr.y=t.clientY}
   addEventListener("pointermove",setPtr,{passive:true});
   addEventListener("touchmove",setPtr,{passive:true});
-  addEventListener("touchstart",setPtr,{passive:true});
-  var small=innerWidth<760;
-  var layers=[makeLayer("gl-back",small?7:11,false),makeLayer("gl-front",small?3:5,true)].filter(Boolean);
-  function resize(){layers.forEach(function(L){var d=Math.min(devicePixelRatio||1,1.5);L.cv.width=innerWidth*d;L.cv.height=innerHeight*d;L.gl.viewport(0,0,L.cv.width,L.cv.height)})}
-  addEventListener("resize",resize);resize();
-  function draw(L,t){
-    var gl=L.gl,asp=innerWidth/innerHeight,data=[];
-    L.shapes.forEach(function(sh,si){
-      sh.x+=sh.vx;sh.y+=sh.vy+Math.sin(t*.0004*sh.fl+sh.ph)*.00012;
-      if(sh.x>1.25)sh.x=-1.25;if(sh.x<-1.25)sh.x=1.25;
-      if(sh.y>1.25)sh.y=-1.25;if(sh.y<-1.25)sh.y=1.25;
-      var pdx=sh.x-ptr.x,pdy=sh.y-ptr.y,pd=Math.sqrt(pdx*pdx+pdy*pdy);
-      if(pd<.5&&pd>.001){var f=(.5-pd)*.0009;sh.vx+=pdx/pd*f;sh.vy+=pdy/pd*f;sh.rx+=sh.wx*4;sh.ry+=sh.wy*4}
-      sh.vx*=.995;sh.vy*=.995;
-      sh.rx+=sh.wx;sh.ry+=sh.wy;
-      var cx=Math.cos(sh.rx),sx=Math.sin(sh.rx),cy=Math.cos(sh.ry),sy=Math.sin(sh.ry);
-      var col=PALETTE[si%3],pulse=.55+.45*Math.sin(t*.0007+sh.ph);
-      sh.e.forEach(function(seg){
-        seg.forEach(function(v){
-          var y1=v[1]*cx-v[2]*sx,z1=v[1]*sx+v[2]*cx;
-          var x2=v[0]*cy+z1*sy,z2=-v[0]*sy+z1*cy;
-          var sc=sh.s*(1+z2*.18);
-          data.push(sh.x+x2*sc/asp,sh.y+y1*sc,0,col[0]*pulse,col[1]*pulse,col[2]*pulse);
-        });
-      });
-    });
-    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.bindBuffer(gl.ARRAY_BUFFER,L.buf);
-    gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.DYNAMIC_DRAW);
-    gl.vertexAttribPointer(L.lp,3,gl.FLOAT,false,24,0);
-    gl.vertexAttribPointer(L.lc,3,gl.FLOAT,false,24,12);
-    gl.drawArrays(gl.LINES,0,data.length/6);
-  }
-  (function loop(t){layers.forEach(function(L){draw(L,t||0)});requestAnimationFrame(loop)})();
+  (function loop(){
+    ang+=(Math.random()-.5)*.14;
+    var dx=x-ptr.x,dy=y-ptr.y,d=Math.sqrt(dx*dx+dy*dy);
+    if(d<160&&d>1){ang=Math.atan2(dy,dx)+(Math.random()-.5)*.6}
+    x+=Math.cos(ang)*2.4;y+=Math.sin(ang)*2.4;
+    if(x<0){x=0;ang=Math.PI-ang}if(x>W){x=W;ang=Math.PI-ang}
+    if(y<0){y=0;ang=-ang}if(y>H){y=H;ang=-ang}
+    hue=120+((Date.now()/60)%120);
+    pts.push({x:x,y:y,h:hue});
+    if(pts.length>260)pts.shift();
+    ctx.clearRect(0,0,W,H);
+    ctx.lineWidth=1.5;ctx.lineCap="round";ctx.lineJoin="round";
+    for(var i=1;i<pts.length;i++){
+      ctx.strokeStyle="hsla("+pts[i].h+",100%,68%,"+(i/pts.length*.85)+")";
+      ctx.beginPath();ctx.moveTo(pts[i-1].x,pts[i-1].y);ctx.lineTo(pts[i].x,pts[i].y);ctx.stroke();
+    }
+    requestAnimationFrame(loop);
+  })();
 })();
 </script>
 </body>
