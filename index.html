@@ -357,6 +357,8 @@ header::after{content:"";position:absolute;left:calc(50% - 50vw);right:calc(50% 
   .mobile-contact a.on::before{content:"";position:absolute;inset:0;border:1px solid transparent;border-radius:inherit;background:conic-gradient(from var(--nav-angle),transparent 0deg,#7dff5a 36deg,#5afff0 150deg,#5a7dff 258deg,transparent 330deg,transparent 360deg) border-box;-webkit-mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);mask-composite:exclude;animation:nav-turn 6s linear infinite;pointer-events:none}
   nav a[data-v="design-espace"]{white-space:nowrap;font-size:11.5px;padding-left:8px;padding-right:8px}
 }
+/* Mobile : vignettes Direction artistique carrées, pleine largeur */
+@media(max-width:760px){#g-art .tile{aspect-ratio:1/1;width:100%}}
 </style>
 </head>
 <body>
@@ -1294,34 +1296,69 @@ if(!REDUCED){
 
 
 <script>
-/* Trait coloré (vert/cyan/bleu, comme l’arc du menu) qui se balade
-   aléatoirement entre les vignettes, sur le fond noir. */
+/* Trait coloré (vert/cyan/bleu) qui se balade entre les vignettes :
+   il rebondit dessus sans jamais passer devant ni derrière,
+   et fait parfois le tour d’une vignette au hasard. */
 (function(){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   var cv=document.createElement("canvas");cv.id="trait";document.body.appendChild(cv);
-  var ctx=cv.getContext("2d"),W,H,dpr;
-  function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
+  var ctx=cv.getContext("2d"),W,H;
+  function resize(){var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
   addEventListener("resize",resize);resize();
-  var x=W*Math.random(),y=H*Math.random(),ang=Math.random()*6.28,pts=[],hue=120;
-  var ptr={x:-9999,y:-9999};
-  function setPtr(e){var t=e.touches&&e.touches[0]?e.touches[0]:e;ptr.x=t.clientX;ptr.y=t.clientY}
+  var x=W*Math.random(),y=scrollY+H*Math.random(),ang=Math.random()*6.28,pts=[];
+  var ptr={x:-9999,y:-9999},orbit=null,nextOrbit=Date.now()+6000+Math.random()*6000;
+  function setPtr(e){var t=e.touches&&e.touches[0]?e.touches[0]:e;ptr.x=t.clientX;ptr.y=t.clientY+scrollY}
   addEventListener("pointermove",setPtr,{passive:true});
   addEventListener("touchmove",setPtr,{passive:true});
+  function tiles(){
+    var out=[];
+    document.querySelectorAll(".tile").forEach(function(el){
+      var r=el.getBoundingClientRect();
+      if(r.bottom>0&&r.top<H&&r.width>0)out.push({l:r.left,t:r.top+scrollY,r:r.right,b:r.bottom+scrollY});
+    });
+    return out;
+  }
+  function inside(px,py,rc,m){return px>rc.l-m&&px<rc.r+m&&py>rc.t-m&&py<rc.b+m}
   (function loop(){
-    ang+=(Math.random()-.5)*.14;
-    var dx=x-ptr.x,dy=y-ptr.y,d=Math.sqrt(dx*dx+dy*dy);
-    if(d<160&&d>1){ang=Math.atan2(dy,dx)+(Math.random()-.5)*.6}
-    x+=Math.cos(ang)*2.4;y+=Math.sin(ang)*2.4;
-    if(x<0){x=0;ang=Math.PI-ang}if(x>W){x=W;ang=Math.PI-ang}
-    if(y<0){y=0;ang=-ang}if(y>H){y=H;ang=-ang}
-    hue=120+((Date.now()/60)%120);
+    var rc=tiles(),now=Date.now();
+    if(!orbit&&now>nextOrbit&&rc.length){
+      var t=rc[Math.floor(Math.random()*rc.length)];
+      orbit={rc:t,d:0,per:2*((t.r-t.l+12)+(t.b-t.t+12))};
+    }
+    if(orbit){
+      var o=orbit.rc,w=o.r-o.l+12,h=o.b-o.t+12;
+      orbit.d+=3.2;
+      var d=orbit.d%orbit.per;
+      if(d<w){x=o.l-6+d;y=o.t-6}else if(d<w+h){x=o.r+6;y=o.t-6+(d-w)}
+      else if(d<2*w+h){x=o.r+6-(d-w-h);y=o.b+6}else{x=o.l-6;y=o.b+6-(d-2*w-h)}
+      if(orbit.d>=orbit.per){orbit=null;nextOrbit=now+7000+Math.random()*8000;ang=Math.random()*6.28}
+    }else{
+      ang+=(Math.random()-.5)*.12;
+      var dx=x-ptr.x,dy=y-ptr.y,dd=Math.sqrt(dx*dx+dy*dy);
+      if(dd<160&&dd>1)ang=Math.atan2(dy,dx)+(Math.random()-.5)*.6;
+      var nx=x+Math.cos(ang)*2.6,ny=y+Math.sin(ang)*2.6;
+      for(var i=0;i<rc.length;i++){
+        if(inside(nx,ny,rc[i],2)){
+          var fromL=x<=rc[i].l+2,fromR=x>=rc[i].r-2,fromT=y<=rc[i].t+2,fromB=y>=rc[i].b-2;
+          if(fromL||fromR)ang=Math.PI-ang;
+          if(fromT||fromB)ang=-ang;
+          if(!fromL&&!fromR&&!fromT&&!fromB)ang+=Math.PI;
+          nx=x+Math.cos(ang)*2.6;ny=y+Math.sin(ang)*2.6;
+          break;
+        }
+      }
+      x=nx;y=ny;
+      if(x<0){x=0;ang=Math.PI-ang}if(x>W){x=W;ang=Math.PI-ang}
+      if(y<scrollY){y=scrollY;ang=-ang}if(y>scrollY+H){y=scrollY+H;ang=-ang}
+    }
+    var hue=120+((now/60)%120);
     pts.push({x:x,y:y,h:hue});
     if(pts.length>260)pts.shift();
     ctx.clearRect(0,0,W,H);
     ctx.lineWidth=1.5;ctx.lineCap="round";ctx.lineJoin="round";
-    for(var i=1;i<pts.length;i++){
-      ctx.strokeStyle="hsla("+pts[i].h+",100%,68%,"+(i/pts.length*.85)+")";
-      ctx.beginPath();ctx.moveTo(pts[i-1].x,pts[i-1].y);ctx.lineTo(pts[i].x,pts[i].y);ctx.stroke();
+    for(var k=1;k<pts.length;k++){
+      ctx.strokeStyle="hsla("+pts[k].h+",100%,68%,"+(k/pts.length*.85)+")";
+      ctx.beginPath();ctx.moveTo(pts[k-1].x,pts[k-1].y-scrollY);ctx.lineTo(pts[k].x,pts[k].y-scrollY);ctx.stroke();
     }
     requestAnimationFrame(loop);
   })();
